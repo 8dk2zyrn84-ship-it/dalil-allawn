@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دليل اللون — مساعد الألوان وكاشف إشارة المرور</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .pulse-ring {
+      animation: pulseRing 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      70% { transform: scale(1.06); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.85; }
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header & Navigation Tabs -->
+  <header class="border-b border-slate-800/80 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 via-amber-400 to-rose-500 p-0.5 shrink-0">
+            <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center text-lg">
+              🎨
+            </div>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">دليل اللون</h1>
+            <p class="text-xs text-slate-400">مساعد بصري وصوتي • يعمل محلياً على جهازك</p>
+          </div>
+        </div>
+
+        <button id="globalSoundBtn" type="button"
+          class="sm:hidden px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-200">
+          <span class="sound-icon">🔊</span>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <nav class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 flex-1 sm:flex-none">
+          <button id="tabColorBtn" type="button"
+            class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition bg-indigo-600 text-white shadow">
+            🎨 مساعد الألوان
+          </button>
+          <button id="tabTrafficBtn" type="button"
+            class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition text-slate-300 hover:text-white">
+            🚦 كاشف إشارة المرور
+          </button>
+        </nav>
+
+        <button id="globalSoundBtnDesktop" type="button"
+          class="hidden sm:flex px-3 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 transition items-center gap-1.5">
+          <span class="sound-icon">🔊</span>
+          <span class="sound-label">الصوت مفعّل</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-sm font-semibold text-white shadow-xl"></div>
+
+  <!-- ==================== VIEW 1: COLOR ASSISTANT ==================== -->
+  <main id="colorAssistantView" class="max-w-5xl w-full mx-auto px-4 py-5 flex-1 flex flex-col gap-5">
+    <!-- Intro Banner -->
+    <section class="rounded-2xl border border-slate-800 bg-gradient-to-l from-indigo-950/50 via-slate-900 to-slate-900 p-4 sm:p-5">
+      <div class="flex flex-wrap items-center gap-2 mb-2">
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">أداة شخصية • تعمل على جهازك</span>
+        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">صورك تبقى على هذا الجهاز</span>
+      </div>
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white">قرّب اللون، واترك الباقي علينا</h2>
+      <p class="text-sm text-slate-400 mt-1">التقط صورة أو أضف صورة من جهازك ثم المس أي نقطة لمعرفة اسم اللون وقيمه وسماع نطقه بالعربية.</p>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- Left: Camera & Canvas -->
+      <div class="lg:col-span-2 flex flex-col gap-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">📷 التصوير واختيار الصورة</h3>
+            <span id="photoCounter" class="text-xs text-slate-400">الصور المضافة: 0 / 20</span>
+          </div>
+
+          <div class="relative rounded-xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video flex items-center justify-center">
+            <video id="caVideo" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+            <canvas id="caCanvas" class="w-full h-full object-contain cursor-crosshair hidden"></canvas>
+            <div id="caEmpty" class="p-6 text-center">
+              <div class="text-3xl mb-2">🖼️</div>
+              <p class="text-sm font-bold text-slate-200">شغّل الكاميرا أو أضف صورة للبدء</p>
+              <p class="text-xs text-slate-400 mt-1">انقر على أي نقطة في الصورة لتحليل لونها فوراً.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="caStartCamBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition">
+              📷 تشغيل الكاميرا
+            </button>
+            <button id="caCaptureBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-bold transition">
+              📸 التقاط صورة
+            </button>
+            <button id="caStopCamBtn" type="button" disabled class="px-4 py-2 rounded-xl bg-rose-600/20 border border-rose-800/60 text-rose-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs sm:text-sm font-bold transition">
+              ⏹️ إيقاف الكاميرا
+            </button>
+            <label class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer">
+              ➕ إضافة صور
+              <input id="caFileInput" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+          </div>
+
+          <!-- Thumbnail Strip -->
+          <div id="caThumbs" class="hidden flex gap-2 overflow-x-auto pt-1 pb-1"></div>
+        </div>
+
+        <!-- 25-Color Palette -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <h3 class="text-sm font-bold text-white mb-1">🎨 لوحة ألوان للتجربة (25 لوناً)</h3>
+          <p class="text-xs text-slate-400 mb-3">اضغط على أي لون لسماع اسمه ومراجعة قيمه مباشرة.</p>
+          <div id="paletteGrid" class="grid grid-cols-5 gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Right: Color Result & History -->
+      <div class="flex flex-col gap-4">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 flex flex-col gap-3">
+          <h3 class="text-sm font-bold text-white">🔍 تحليل اللون</h3>
+
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800">
+            <div id="caSwatch" class="w-14 h-14 rounded-xl border border-slate-700 shrink-0" style="background-color: #E53935;"></div>
+            <div>
+              <div id="caColorName" class="text-lg font-extrabold text-white">أحمر</div>
+              <div id="caColorDesc" class="text-xs text-slate-400">لون أحمر واضح ومشبع</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
+              <div class="text-slate-400">رمز HEX</div>
+              <div id="caHex" class="font-mono font-bold text-slate-100 mt-0.5">#E53935</div>
+            </div>
+            <div class="p-2.5 rounded
